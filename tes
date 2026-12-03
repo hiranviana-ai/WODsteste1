@@ -1,0 +1,1203 @@
+Aqui está o site **WOD BOX** completo em **um único arquivo HTML** (`index.html`), reunindo estrutura, visual escuro com detalhes em verde, cronômetros, Wake Lock, todos os treinos do PDF e os treinos de Força, LPO e Lombar.
+
+Para publicar no GitHub pelo navegador:
+
+1. No seu repositório `wod-box`, clique em **Add file** → **Create new file**.
+2. Nomeie o arquivo como `index.html`, cole todo o código abaixo e clique em **Commit changes**.
+3. Se quiser usar fotos originais, crie a pasta `imagens/` enviando um arquivo nela (ex.: `imagens/mmc.jpg`) e, dentro do código `index.html` (na seção `const WODS = [...]`), preencha o campo `imagem: "imagens/mmc.jpg"` no treino correspondente.
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WOD BOX | Biblioteca de Treinos</title>
+  <style>
+    /* ==========================================
+       IDENTIDADE VISUAL WOD BOX (CSS)
+       ========================================== */
+    :root {
+      --bg-principal: #0d0f10;
+      --bg-card: #181b1e;
+      --bg-secundario: #23272b;
+      --verde-destaque: #00e676;
+      --verde-escuro: #00b259;
+      --texto-principal: #f5f7fa;
+      --texto-secundario: #a0aab5;
+      --vermelho: #ff5252;
+      --amarelo: #ffd740;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-principal);
+      color: var(--texto-principal);
+      line-height: 1.5;
+      padding-bottom: 50px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .oculto {
+      display: none !important;
+    }
+
+    /* TOPO */
+    .topo {
+      background-color: var(--bg-card);
+      border-bottom: 2px solid var(--verde-destaque);
+      padding: 18px 0;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .logo {
+      font-size: 2.2rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      cursor: pointer;
+    }
+
+    .logo span {
+      color: var(--verde-destaque);
+    }
+
+    .subtitulo {
+      color: var(--texto-secundario);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    /* PESQUISA */
+    .busca-box {
+      margin-bottom: 16px;
+    }
+
+    #campo-busca {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.1rem;
+      border-radius: 10px;
+      border: 2px solid var(--bg-secundario);
+      background-color: var(--bg-card);
+      color: var(--texto-principal);
+      outline: none;
+    }
+
+    #campo-busca:focus {
+      border-color: var(--verde-destaque);
+    }
+
+    /* CATEGORIAS */
+    .categorias {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .cat-btn {
+      background-color: var(--bg-card);
+      color: var(--texto-principal);
+      border: 1px solid var(--bg-secundario);
+      padding: 10px 16px;
+      border-radius: 25px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .cat-btn:hover, .cat-btn.ativo {
+      background-color: var(--verde-destaque);
+      color: #000;
+      border-color: var(--verde-destaque);
+    }
+
+    .contador-texto {
+      color: var(--texto-secundario);
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+    }
+
+    /* CARDS DA LISTA */
+    .grid-wods {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .card-wod {
+      background-color: var(--bg-card);
+      border-radius: 12px;
+      padding: 20px;
+      border-left: 5px solid var(--verde-destaque);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      background-color: var(--bg-secundario);
+      color: var(--verde-destaque);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .card-titulo {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .card-tempo {
+      color: var(--texto-secundario);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .btn-abrir {
+      width: 100%;
+      padding: 14px;
+      background-color: var(--verde-destaque);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .btn-abrir:active {
+      background-color: var(--verde-escuro);
+    }
+
+    /* TELA INDIVIDUAL E CRONÔMETRO */
+    .btn-voltar {
+      background-color: var(--bg-secundario);
+      color: var(--texto-principal);
+      border: none;
+      padding: 14px 20px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 16px;
+      width: 100%;
+    }
+
+    .painel-timer {
+      background-color: var(--bg-card);
+      border: 2px solid var(--bg-secundario);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 24px;
+      position: sticky;
+      top: 8px;
+      z-index: 10;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    }
+
+    .timer-config {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .timer-config select, .timer-config input {
+      background-color: var(--bg-secundario);
+      color: var(--texto-principal);
+      border: 1px solid #444;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    .display-tempo {
+      font-size: 4.2rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--verde-destaque);
+      line-height: 1.1;
+      margin: 8px 0;
+    }
+
+    .info-round {
+      color: var(--texto-secundario);
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .controles-timer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-iniciar {
+      grid-column: span 2;
+      background-color: var(--verde-destaque);
+      color: #000;
+    }
+
+    .btn-pausar {
+      background-color: var(--amarelo);
+      color: #000;
+    }
+
+    .btn-reiniciar {
+      background-color: var(--vermelho);
+      color: #fff;
+    }
+
+    .btn-acao {
+      border: none;
+      padding: 16px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-tela {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--verde-destaque);
+      background-color: transparent;
+      color: var(--verde-destaque);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-tela.ativo {
+      background-color: var(--verde-destaque);
+      color: #000;
+    }
+
+    .aviso-pequeno {
+      font-size: 0.85rem;
+      color: var(--amarelo);
+      margin-top: 6px;
+    }
+
+    /* FICHA DO TREINO */
+    .ficha-wod {
+      background-color: var(--bg-card);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .ficha-wod h2 {
+      font-size: 1.8rem;
+      color: var(--verde-destaque);
+      margin-bottom: 8px;
+    }
+
+    .ficha-meta {
+      font-size: 1.1rem;
+      color: var(--texto-secundario);
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--bg-secundario);
+    }
+
+    .bloco-info {
+      margin-bottom: 22px;
+    }
+
+    .bloco-info h3 {
+      font-size: 1.15rem;
+      text-transform: uppercase;
+      color: var(--verde-destaque);
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    .lista-exercicios {
+      list-style: none;
+      font-size: 1.25rem;
+    }
+
+    .lista-exercicios li {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--bg-secundario);
+    }
+
+    .caixa-destaque {
+      background-color: var(--bg-secundario);
+      padding: 16px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+    }
+
+    .img-treino {
+      width: 100%;
+      max-width: 100%;
+      border-radius: 10px;
+      margin-top: 10px;
+      border: 2px solid var(--bg-secundario);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABEÇALHO -->
+  <header class="topo">
+    <div class="container">
+      <h1 class="logo" onclick="voltarLista()">WOD <span>BOX</span></h1>
+      <p class="subtitulo">CrossFit • HYROX • LPO • Força</p>
+    </div>
+  </header>
+
+  <!-- TELA 1: LISTA DE TREINOS -->
+  <main id="tela-lista" class="container">
+    <div class="busca-box">
+      <input type="text" id="campo-busca" placeholder="Buscar treino ou exercício (ex: Snatch, Murph, Lombar)...">
+    </div>
+
+    <div class="categorias" id="lista-categorias">
+      <button class="cat-btn ativo" data-cat="Todos">Todos</button>
+      <button class="cat-btn" data-cat="CrossFit">CrossFit</button>
+      <button class="cat-btn" data-cat="HYROX">HYROX</button>
+      <button class="cat-btn" data-cat="AMRAP">AMRAP</button>
+      <button class="cat-btn" data-cat="EMOM">EMOM</button>
+      <button class="cat-btn" data-cat="FOR TIME">FOR TIME</button>
+      <button class="cat-btn" data-cat="Treinos em dupla">Treinos em dupla</button>
+      <button class="cat-btn" data-cat="Força">Força</button>
+      <button class="cat-btn" data-cat="LPO">LPO</button>
+      <button class="cat-btn" data-cat="Lombar">Lombar</button>
+      <button class="cat-btn" data-cat="Ginástica">Ginástica</button>
+      <button class="cat-btn" data-cat="Cardio">Cardio</button>
+    </div>
+
+    <p id="contador-wods" class="contador-texto"></p>
+    <div id="grid-wods" class="grid-wods"></div>
+  </main>
+
+  <!-- TELA 2: DETALHES DO WOD + CRONÔMETRO -->
+  <section id="tela-detalhe" class="container oculto">
+    <button class="btn-voltar" onclick="voltarLista()">← VOLTAR À LISTA</button>
+
+    <div class="painel-timer">
+      <div class="timer-config">
+        <label for="modo-timer">Modo:</label>
+        <select id="modo-timer" onchange="configurarTimer()">
+          <option value="crescente">For Time / Crescente (00:00 →)</option>
+          <option value="regressiva">AMRAP / Regressiva (→ 00:00)</option>
+          <option value="emom">EMOM (Apita a cada 1 min)</option>
+        </select>
+
+        <div id="box-minutos" class="oculto">
+          <label for="input-minutos">Minutos:</label>
+          <input type="number" id="input-minutos" value="20" min="1" max="120" onchange="configurarTimer()">
+        </div>
+      </div>
+
+      <div class="display-tempo" id="display-tempo">00:00</div>
+      <div class="info-round" id="info-round">Pronto para iniciar</div>
+
+      <div class="controles-timer">
+        <button class="btn-acao btn-iniciar" id="btn-iniciar" onclick="iniciarTimer()">▶ INICIAR TREINO</button>
+        <button class="btn-acao btn-pausar" onclick="pausarTimer()">⏸ PAUSAR</button>
+        <button class="btn-acao btn-reiniciar" onclick="reiniciarTimer()">↺ REINICIAR</button>
+      </div>
+
+      <button class="btn-tela" id="btn-wakelock" onclick="alternarWakeLock()">
+        📱 MANTER TELA ATIVA: DESATIVADO
+      </button>
+      <p id="aviso-wakelock" class="aviso-pequeno"></p>
+    </div>
+
+    <article class="ficha-wod" id="conteudo-wod"></article>
+  </section>
+
+  <script>
+    /* ==========================================
+       BANCO DE TREINOS (WODS)
+       Para adicionar um novo treino no futuro,
+       copie um bloco { ... }, e cole aqui.
+       ========================================== */
+    const WODS = [
+      {
+        id: 1,
+        nome: "M.M.C — Macho. Murph. Coelho",
+        categorias: ["CrossFit", "Treinos em dupla", "FOR TIME"],
+        modalidade: "For Time em Duplas",
+        tempo: "Sem Time Cap informado (10 Rounds)",
+        minutosPadrao: 40,
+        modoCronometro: "crescente",
+        exercicios: [
+          "10 ROUNDS EM DUPLA:",
+          "200m Run",
+          "10 Pull-up",
+          "20 Push-up",
+          "30 Air Squat",
+          "2 Macho Man (1 Macho Man = 3 Power Clean + 3 Front Squat + 3 Shoulder to Overhead)"
+        ],
+        cargas: "RX: 135/95 lb | INT: 115/75 lb | SC: 95/65 lb",
+        observacoes: "Dividam os movimentos e repetições conforme estratégia da dupla.",
+        imagem: ""
+      },
+      {
+        id: 2,
+        nome: "Black Rabbit",
+        categorias: ["CrossFit", "AMRAP"],
+        modalidade: "AMRAP 35'",
+        tempo: "35 minutos",
+        minutosPadrao: 35,
+        modoCronometro: "regressiva",
+        exercicios: [
+          "AMRAP 35 MINUTOS:",
+          "4 Rounds de: 400m Run + Box Jump (1' Rest)",
+          "10 Power Snatch + 8 Bar Muscle-Up (1' Rest)",
+          "30-24-18: Deadlift + HSPU (1' Rest)",
+          "15 Chest to Bar + 30 KB Swing + 45 Air Squat Sync + 50 Push-up Sync (1' Rest)",
+          "45 Air Squat Sync + 30 KB Swing + 15 Chest to Bar (1' Rest)",
+          "AMRAP Duplas: 6 Clean & Jerk + 8 Wall Walk + 10 Burpee Face Bar Sync"
+        ],
+        cargas: "Conforme prescrito no quadro do box.",
+        observacoes: "Respeitar os intervalos de 1 minuto de descanso (Rest) entre os blocos.",
+        imagem: ""
+      },
+      {
+        id: 3,
+        nome: "Macaw On Fire (WOD Final)",
+        categorias: ["CrossFit", "FOR TIME", "Treinos em dupla"],
+        modalidade: "For Time (Chipper Pirâmide)",
+        tempo: "Time Cap: 15 minutos",
+        minutosPadrao: 15,
+        modoCronometro: "regressiva",
+        exercicios: [
+          "50 Wall Ball + Sync Air Squat (2)",
+          "40 Chest to Bar / Pull-up",
+          "30 Sync Lunge (3)",
+          "20 HSPU (mín. 10) + Push-up (e/ou 10 Sync Push-up)",
+          "15 Complexos: 1 Clean + 2 Front Squats + 1 Jerk (5+5+5)",
+          "20 HSPU (mín. 10) + Push-up",
+          "30 Kettlebell Sync Lunge (3)",
+          "40 Chest to Bar / Pull-up",
+          "50 Wall Ball + Sync Air Squat (2)"
+        ],
+        cargas: "Wall Ball: 20/16 lb (M) e 14/10 lb (F) | KB: 24/20 kg (M) e 16/12 kg (F) | Barra: 125/95 lb (M) e 85/65 lb (F)",
+        observacoes: "Competição interna Macaw. Atenção às repetições sincronizadas.",
+        imagem: ""
+      },
+      {
+        id: 4,
+        nome: "A Sombra e a Escuridão",
+        categorias: ["CrossFit", "FOR TIME"],
+        modalidade: "For Time (Chipper 22 reps)",
+        tempo: "Time Cap: 35 minutos",
+        minutosPadrao: 35,
+        modoCronometro: "regressiva",
+        exercicios: [
+          "22 Push-ups",
+          "22 Air Squats",
+          "22 Kettlebell Swings",
+          "22 Pull-ups",
+          "22 Deadlifts",
+          "22 Push Press",
+          "22 Handstand Push-ups (HSPU)",
+          "22 Hand Release Push-ups",
+          "22 Kettlebell Goblet Squats",
+          "22 Air Squats",
+          "22 Pull-ups",
+          "22 Hang Power Cleans",
+          "22 Thrusters",
+          "22 Chest to Bar",
+          "22 Hand Release Push-ups",
+          "22 Kettlebell High-Pulls",
+          "22 Chest-to-Bar Pull-ups",
+          "22 Front Squats",
+          "22 Burpees",
+          "22 Push-ups"
+        ],
+        cargas: "Barra: 95/65 lb | Kettlebell: 53/35 lb (24/16 kg)",
+        observacoes: "Volume alto de empurrar, puxar e agachar. Gerencie o ritmo desde o início.",
+        imagem: ""
+      },
+      {
+        id: 5,
+        nome: "Princesa Isabel (Aulão Feriado)",
+        categorias: ["CrossFit", "Treinos em dupla", "FOR TIME"],
+        modalidade: "4 Rounds For Time",
+        tempo: "Time Cap: 28 minutos",
+        minutosPadrao: 28,
+        modoCronometro: "regressiva",
+        exercicios: [
+          "4 ROUNDS:",
+          "400m Run Sincronizado",
+          "40 DB Snatch (divide)",
+          "20 Push-up Sync",
+          "400m Run Sincronizado",
+          "40 Wall Ball",
+          "20 Pull-up Strict",
+          "100 Double Under"
+        ],
+        cargas: "Dumbbell e Wall Ball padrão do box.",
+        observacoes: "Corridas e flexões sincronizadas. Dividam o restante.",
+        imagem: ""
+      },
+      {
+        id: 6,
+        nome: "Dracarys (Rhaenyra Targaryen)",
+        categorias: ["CrossFit", "FOR TIME", "LPO"],
+        modalidade: "For Time",
+        tempo: "Time Cap: 30 minutos",
+        minutosPadrao: 30,
+        modoCronometro: "regressiva",
+        exercicios: [
+          "21-15-9 Deadlift + 20-20-20 KB Swing Russian + 15-15-15 Burpees Over the Bar",
+          "15-9-3 Squat Clean + 30-30-30 Sit-up + 10-10-10 Burpee Pogo Over the Bar",
+          "9-6-3 Squat Clean & Jerk + 7-7-7 Burpee BMU + 5-5-5 Wall Walk"
+        ],
+        cargas: "RX: 155/115 lb | INT: 135/95 lb | SC: 115/75 lb",
+        observacoes: "A carga da barra permanece a mesma enquanto a complexidade do LPO aumenta.",
+        imagem: ""
+      },
+      {
+        id: 7,
+        nome: "HYROX 50% (Versão Oficial)",
+        categorias: ["HYROX", "AMRAP", "Cardio"],
+        modalidade: "Buy-in + AMRAP 30'",
+        tempo: "30 minutos (após Buy-in)",
+        minutosPadrao: 30,
+        modoCronometro: "regressiva",
+        exercicios: [
+          "BUY-IN: 1.600m de Corrida",
+          "NA SEQUÊNCIA, AMRAP 30':",
+          "1. Corrida 500m | 2. SkiErg 500m",
+          "3. Corrida 500m | 4. Sled Push 25m (152 kg)",
+          "5. Corrida 500m | 6. Sled Pull 25m (103 kg)",
+          "7. Corrida 500m | 8. Burpee Broad Jumps 40m",
+          "9. Corrida 500m | 10. Row (Remo) 500m",
+          "11. Corrida 500m | 12. Farmer's Carry 100m (2x24 kg)",
+          "13. Corrida 500m | 14. Sandbag Lunges 50m (20 kg)",
+          "15. Corrida 500m | 16. Wall Balls 50 reps"
+        ],
+        cargas: "Padrão HYROX Open (50% da distância oficial de prova).",
+        observacoes: "Mantenha pace constante nas corridas de 500m para recuperar o fôlego das estações.",
+        imagem: ""
+      },
+      {
+        id: 8,
+        nome: "HYROX 50% (Adaptado sem Trenó/Ski)",
+        categorias: ["HYROX", "AMRAP", "Cardio"],
+        modalidade: "Buy-in + AMRAP 30'",
+        tempo: "30 minutos (após Buy-in)",
+        minutosPadrao: 30,
+        modoCronometro: "regressiva",
+        exercicios: [
+          "BUY-IN: 1.600m de Corrida",
+          "NA SEQUÊNCIA, AMRAP 30':",
+          "1. Corrida 500m | 2. Remada no Ring Row (25 reps)",
+          "3. Corrida 500m | 4. Burpee Broad Jumps 40m",
+          "5. Corrida 500m | 6. Row (Remo) 500m",
+          "7. Corrida 500m | 8. Farmer's Carry 100m",
+          "9. Corrida 500m | 10. Sandbag Lunges 50m",
+          "11. Corrida 500m | 12. Wall Balls 50 reps",
+          "13. Corrida 500m | 15. Corrida 500m | 16. Wall Balls 50 reps"
+        ],
+        cargas: "Adaptado para boxes sem Sled ou SkiErg.",
+        observacoes: "Excelente opção para treinar resistência híbrida com equipamentos padrão.",
+        imagem: ""
+      },
+      {
+        id: 9,
+        nome: "Crime e Castigo",
+        categorias: ["CrossFit", "Treinos em dupla", "FOR TIME"],
+        modalidade: "For Time em Duplas",
+        tempo: "Time Cap: 30 minutos",
+        minutosPadrao: 30,
+        modoCronometro: "regressiva",
+        exercicios: [
+          "96 Air Squat + 11 Pull-up (cada) + 200m Run Sync",
+          "96 Front Squat + 27 Chest to Bar + 200m Run Sync",
+          "96 Wall Ball + 11 Pull-up (cada) + 200m Run Sync",
+          "96 Front Rack Lunges + 27 Chest to Bar + 200m Run Sync",
+          "96 Medball Clean + 11 BMU (cada) + 200m Run Sync"
+        ],
+        cargas: "RX: 95/75 lb | INT: 75/55 lb | SC: 65/45 lb",
+        observacoes: "Onde diz '(cada)', ambos os atletas precisam completar o número de repetições.",
+        imagem: ""
+      },
+      {
+        id: 10,
+        nome: "Jessie",
+        categorias: ["CrossFit", "AMRAP", "Ginástica"],
+        modalidade: "For Time + Rest 2' + AMRAP",
+        tempo: "Sem cap fixo",
+        minutosPadrao: 25,
+        modoCronometro: "crescente",
+        exercicios: [
+          "PARTE 1 (7-14-21-28):",
+          "Shoulder to Overhead + Box Jump + Pogo Burpee Sync",
+          "800m Run + 7 Wall Walk HSPU",
+          "--- REST 2 MINUTOS ---",
+          "PARTE 2 (AMRAP):",
+          "7 Toes to Bar + 50 Double Under",
+          "7 Chest to Bar + 50 Single Crossover",
+          "7 Bar Muscle-Up + 100 Single Under"
+        ],
+        cargas: "RX: 155/115 lb | INT: 135/95 lb | SC: 95/65 lb",
+        observacoes: "Anote o tempo da Parte 1 antes de iniciar os 2 minutos de descanso.",
+        imagem: ""
+      },
+      {
+        id: 11,
+        nome: "Cravo Brigou com a Rosa",
+        categorias: ["CrossFit", "FOR TIME"],
+        modalidade: "4 Rounds For Time",
+        tempo: "Aprox. 18 a 24 min",
+        minutosPadrao: 22,
+        modoCronometro: "crescente",
+        exercicios: [
+          "4 ROUNDS FOR TIME:",
+          "50 Double Unders (DU)",
+          "10 Power Clean",
+          "15 Box Jump",
+          "40 Lunges",
+          "15 Box Jump",
+          "10 Power Clean",
+          "15 Pogo Burpee Over the Bar"
+        ],
+        cargas: "Carga moderada para séries de 5 a 10 Power Cleans.",
+        observacoes: "Foco em transição rápida entre caixa e barra.",
+        imagem: ""
+      },
+      {
+        id: 12,
+        nome: "Pajé Híbrido",
+        categorias: ["HYROX", "CrossFit", "AMRAP", "Cardio"],
+        modalidade: "AMRAP 45'",
+        tempo: "45 minutos",
+        minutosPadrao: 45,
+        modoCronometro: "regressiva",
+        exercicios: [
+          "AMRAP 45 MINUTOS:",
+          "25 Burpees",
+          "200m Corrida",
+          "40 Agachamentos (Air Squat)",
+          "200m Corrida",
+          "30 Push-up Hand Release",
+          "200m Corrida",
+          "40 Lunges",
+          "200m Corrida",
+          "50 Sit-up"
+        ],
+        cargas: "Peso corporal (Bodyweight).",
+        observacoes: "Treino longo de motor aeróbico. Mantenha respiração controlada.",
+        imagem: ""
+      },
+      {
+        id: 13,
+        nome: "Dupla AMRAP 30' Selva",
+        categorias: ["CrossFit", "Treinos em dupla", "AMRAP"],
+        modalidade: "AMRAP 30' em Dupla",
+        tempo: "Time Cap: 30 minutos",
+        minutosPadrao: 30,
+        modoCronometro: "regressiva",
+        exercicios: [
+          "AMRAP 30 MINUTOS:",
+          "200m Run Syncro",
+          "12 Chest to Bar (ou 24 Pull-up)",
+          "10 Squat Snatch",
+          "12 Chest to Bar (ou 24 Pull-up)",
+          "100 Double Under (ou 200 Single Under)",
+          "12 Chest to Bar (ou 24 Pull-up)",
+          "10 Overhead Squat",
+          "12 Chest to Bar (ou 24 Pull-up)"
+        ],
+        cargas: "RX: 115/75 lb",
+        observacoes: "Corrida em dupla. Dividam os demais movimentos como quiserem.",
+        imagem: ""
+      },
+      {
+        id: 14,
+        nome: "Eu Quero Doce, Eu Quero Bala",
+        categorias: ["CrossFit", "Treinos em dupla", "EMOM"],
+        modalidade: "5 Rounds (Janela de 4' + 1' Rest)",
+        tempo: "25 minutos totais",
+        minutosPadrao: 25,
+        modoCronometro: "regressiva",
+        exercicios: [
+          "5 ROUNDS — A cada 4 minutos realizar:",
+          "Atleta A: 30 Wall Ball + 8 Devil Clusters",
+          "Atleta B: 200m Run + 7 BMU/RMU (ou 14 Pull-up)",
+          "No tempo restante dos 4 minutos: MAX Reps sincronizadas/alternadas:",
+          "• Rounds 1, 3 e 5: MAX Burpee Box Jump Over",
+          "• Rounds 2 e 4: MAX Box Jump Over",
+          "Descanso de 1 minuto entre rounds."
+        ],
+        cargas: "Wall Ball 20/14 lb | Dumbbells moderados.",
+        observacoes: "Quanto mais rápido terminarem as tarefas iniciais, mais tempo sobra para pontuar no MAX.",
+        imagem: ""
+      },
+      {
+        id: 15,
+        nome: "Need For Speed",
+        categorias: ["CrossFit", "AMRAP", "Treinos em dupla"],
+        modalidade: "AMRAP 27' com interrupção a cada 3'",
+        tempo: "27 minutos",
+        minutosPadrao: 27,
+        modoCronometro: "regressiva",
+        exercicios: [
+          "AMRAP 27 MINUTOS:",
+          "A CADA 3 MINUTOS (0', 3', 6', 9'...): Correr 200m Run",
+          "No tempo restante, avançar no ciclo:",
+          "30 Wall Balls",
+          "15 Chest to Bar",
+          "10 Ground to Overheads (155/105 lb)",
+          "15 Burpee Over the Bar",
+          "30 Double Unders"
+        ],
+        cargas: "RX: 155/105 lb",
+        observacoes: "Individual ou em dupla. Retome o AMRAP exatamente de onde parou após cada corrida.",
+        imagem: ""
+      },
+      {
+        id: 16,
+        nome: "Chora Não Pitoco",
+        categorias: ["CrossFit", "Treinos em dupla", "AMRAP", "LPO"],
+        modalidade: "2 Rounds de 3 Blocos AMRAP 4'",
+        tempo: "30 minutos totais",
+        minutosPadrao: 30,
+        modoCronometro: "regressiva",
+        exercicios: [
+          "2 ROUNDS COMPLETOS DOS 3 BLOCOS:",
+          "BLOCO 1 (AMRAP 4'): 20 Hang Snatch + 20 Kipping Pull-up + 100 DU + 100m Run Sync (Tempo restante: MAX Pull-up)",
+          "--- 1 MINUTO REST ---",
+          "BLOCO 2 (AMRAP 4'): 16 Power Snatch + 16 Kipping C2B + 16 Burpee Over Bar + 100m Run Sync (Tempo restante: MAX Push-up Sync)",
+          "--- 1 MINUTO REST ---",
+          "BLOCO 3 (AMRAP 4'): 12 Squat Snatch + 12 BMU + 100 Crossover DU + 100m Run Sync (Tempo restante: MAX Air Squat Sync)",
+          "--- 1 MINUTO REST ---"
+        ],
+        cargas: "RX: 115/75 lb | INT: 95/65 lb | SC: 75/55 lb",
+        observacoes: "A pontuação do treino são as repetições máximas feitas no tempo que sobra de cada bloco.",
+        imagem: ""
+      },
+      {
+        id: 17,
+        nome: "Os Eliminados",
+        categorias: ["CrossFit", "Treinos em dupla", "FOR TIME", "LPO"],
+        modalidade: "6 Rounds For Time",
+        tempo: "Time Cap: 40 minutos",
+        minutosPadrao: 40,
+        modoCronometro: "regressiva",
+        exercicios: [
+          "6 ROUNDS EM DUPLA:",
+          "15/12 Cal Row (Remo)",
+          "8 Power Snatch",
+          "10 Toes to Bar",
+          "8 Synchro Burpee Over Bar",
+          "12 Box Jump Overs",
+          "8 Shoulder to Overhead",
+          "400m Run em dupla"
+        ],
+        cargas: "RX: 135/95 lb",
+        observacoes: "Dividam as reps como quiserem. Burpees e corrida são sincronizados; a dupla termina junta a corrida.",
+        imagem: ""
+      },
+      {
+        id: 18,
+        nome: "Blindagem Lombar & Core (Prevenção)",
+        categorias: ["Lombar", "Força"],
+        modalidade: "4 Rounds Controle & Isometria",
+        tempo: "20 minutos",
+        minutosPadrao: 20,
+        modoCronometro: "crescente",
+        exercicios: [
+          "4 ROUNDS (Sem pressa, foco na execução perfeita):",
+          "12 Good Morning com barra leve ou PVC (joelhos semi-flexionados, coluna neutra)",
+          "30 seg Superman Hold (isometria lombar e glúteos)",
+          "12 Bird-Dog (6 cada lado — estendendo braço e perna opostos com pausa de 2s)",
+          "40 seg Prancha Abdominal (Plank) contraindo glúteos e abdômen",
+          "15 Glute Bridge (Elevação Pélvica) com pausa de 2s no topo"
+        ],
+        cargas: "Barra vazia (15/20 kg) ou apenas peso corporal.",
+        observacoes: "Ideal para fazer antes de treinos pesados de Deadlift/Clean ou em dias de recuperação ativa.",
+        imagem: ""
+      },
+      {
+        id: 19,
+        nome: "Cadeia Posterior de Aço (Lombar & Posterior)",
+        categorias: ["Lombar", "Força"],
+        modalidade: "EMOM 16' (4 Estações)",
+        tempo: "16 minutos",
+        minutosPadrao: 16,
+        modoCronometro: "emom",
+        exercicios: [
+          "EMOM 16 MINUTOS (4 Voltas):",
+          "Minuto 1: 8 Romanian Deadlift (RDL) controlado (3s para descer)",
+          "Minuto 2: 45 seg Sorensen Hold no banco GHD (ou 15 Back Extensions controladas)",
+          "Minuto 3: 100m Farmer's Carry pesado (postura ereta, sem inclinar o tronco)",
+          "Minuto 4: 45 seg Side Plank (Prancha Lateral — alternar lado a cada volta)"
+        ],
+        cargas: "RDL: 50% a 60% do seu 1RM de Deadlift | Farmer's Carry: Halteres/KBs pesados.",
+        observacoes: "Fortalece eretores da espinha, quadrado lombar, glúteos e posteriores sem fadiga excessiva.",
+        imagem: ""
+      },
+      {
+        id: 20,
+        nome: "Força Bruta: Agachamento & Terra",
+        categorias: ["Força"],
+        modalidade: "Séries de Força (5x5 / 4x6)",
+        tempo: "30 minutos",
+        minutosPadrao: 30,
+        modoCronometro: "crescente",
+        exercicios: [
+          "BLOCO A — BACK SQUAT:",
+          "5 séries de 5 repetições (75% a 82% de 1RM) — Descanso de 2' a 2'30\" entre séries",
+          "BLOCO B — DEADLIFT (Levantamento Terra):",
+          "4 séries de 6 repetições (75% de 1RM) — Resetar a barra no chão a cada rep (sem quicar)",
+          "BLOCO C — ACESSÓRIO UNILATERAL:",
+          "3 séries de 10 Bulgarian Split Squat (cada perna) + 12 Remada Curvada (Bent Over Row)"
+        ],
+        cargas: "Progressão de carga mantendo técnica impecável.",
+        observacoes: "Ative o bracing abdominal antes de tirar a barra do rack ou do chão.",
+        imagem: ""
+      },
+      {
+        id: 21,
+        nome: "Técnica de LPO: Complexo de Snatch",
+        categorias: ["LPO", "Força"],
+        modalidade: "EMOM 14' (Técnica e Precisão)",
+        tempo: "14 minutos",
+        minutosPadrao: 14,
+        modoCronometro: "emom",
+        exercicios: [
+          "AQUECIMENTO TÉCNICO (3 séries com barra vazia):",
+          "5 Snatch Deadlift + 5 Muscle Snatch + 5 Overhead Squat",
+          "---",
+          "EMOM 14 MINUTOS (1 Complexo por minuto):",
+          "1 Snatch Pull (Puxada alta mantendo barra perto do corpo)",
+          "+ 1 Hang Power Snatch (Recepção firme acima do paralelo)",
+          "+ 1 Overhead Squat (Descida controlada com 2s de pausa no fundo)"
+        ],
+        cargas: "55% a 70% do 1RM de Snatch (priorize velocidade e encaixe, não carga máxima).",
+        observacoes: "Mantenha os ombros ativos empurrando a barra para cima no Overhead Squat.",
+        imagem: ""
+      },
+      {
+        id: 22,
+        nome: "Técnica de LPO: Clean & Jerk Posicional",
+        categorias: ["LPO", "Força"],
+        modalidade: "EMOM 15' (3 Blocos de 5')",
+        tempo: "15 minutos",
+        minutosPadrao: 15,
+        modoCronometro: "emom",
+        exercicios: [
+          "MINUTOS 1 ao 5 (Técnica de Puxada e Recepção - 60%):",
+          "1 Tall Clean + 1 Front Squat + 1 Push Press",
+          "MINUTOS 6 ao 10 (Construção do Movimento - 70%):",
+          "1 Hang Squat Clean + 1 Split Jerk (pausa de 2s na recepção do Jerk antes de juntar os pés)",
+          "MINUTOS 11 ao 15 (Movimento Completo - 75% a 80%):",
+          "1 Squat Clean & Split Jerk"
+        ],
+        cargas: "Percentuais baseados no seu 1RM de Clean & Jerk.",
+        observacoes: "No Split Jerk, mantenha o joelho de trás levemente flexionado e o tronco vertical.",
+        imagem: ""
+      }
+    ];
+
+    /* ==========================================
+       LÓGICA DO SITE, CRONÔMETRO E WAKE LOCK (JS)
+       ========================================== */
+    let categoriaAtual = "Todos";
+    let termoBusca = "";
+    let timerInterval = null;
+    let segundosTotais = 0;
+    let timerRodando = false;
+    let wakeLock = null;
+
+    const gridWods = document.getElementById("grid-wods");
+    const campoBusca = document.getElementById("campo-busca");
+    const contadorWods = document.getElementById("contador-wods");
+    const telaLista = document.getElementById("tela-lista");
+    const telaDetalhe = document.getElementById("tela-detalhe");
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderizarLista();
+      configurarEventos();
+    });
+
+    function configurarEventos() {
+      campoBusca.addEventListener("input", (e) => {
+        termoBusca = e.target.value.toLowerCase();
+        renderizarLista();
+      });
+
+      const botoesCat = document.querySelectorAll(".cat-btn");
+      botoesCat.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          botoesCat.forEach((b) => b.classList.remove("ativo"));
+          btn.classList.add("ativo");
+          categoriaAtual = btn.getAttribute("data-cat");
+          renderizarLista();
+        });
+      });
+    }
+
+    function renderizarLista() {
+      gridWods.innerHTML = "";
+
+      const filtrados = WODS.filter((wod) => {
+        const bateCategoria =
+          categoriaAtual === "Todos" || wod.categorias.includes(categoriaAtual);
+
+        const textoCompleto = (
+          wod.nome +
+          " " +
+          wod.modalidade +
+          " " +
+          wod.exercicios.join(" ")
+        ).toLowerCase();
+
+        const bateBusca = textoCompleto.includes(termoBusca);
+
+        return bateCategoria && bateBusca;
+      });
+
+      contadorWods.textContent = `${filtrados.length} treino(s) encontrado(s)`;
+
+      if (filtrados.length === 0) {
+        gridWods.innerHTML = `<p style="color:#a0aab5;">Nenhum treino encontrado com esse filtro.</p>`;
+        return;
+      }
+
+      filtrados.forEach((wod) => {
+        const tagsHtml = wod.categorias
+          .map((cat) => `<span class="tag">${cat}</span>`)
+          .join("");
+
+        const card = document.createElement("div");
+        card.className = "card-wod";
+        card.innerHTML = `
+          <div>
+            <div class="card-tags">${tagsHtml}</div>
+            <h3 class="card-titulo">${wod.nome}</h3>
+            <p class="card-tempo">⏱ ${wod.modalidade} • ${wod.tempo}</p>
+          </div>
+          <button class="btn-abrir" onclick="abrirWod(${wod.id})">ABRIR TREINO</button>
+        `;
+        gridWods.appendChild(card);
+      });
+    }
+
+    function abrirWod(id) {
+      const wod = WODS.find((w) => w.id === id);
+      if (!wod) return;
+
+      document.getElementById("modo-timer").value = wod.modoCronometro || "crescente";
+      document.getElementById("input-minutos").value = wod.minutosPadrao || 20;
+      configurarTimer();
+
+      const listaExHtml = wod.exercicios
+        .map((item) => `<li>${item}</li>`)
+        .join("");
+
+      const imagemHtml = wod.imagem
+        ? `<div class="bloco-info">
+             <h3>Foto Original do Quadro</h3>
+             <img src="${wod.imagem}" alt="${wod.nome}" class="img-treino">
+           </div>`
+        : "";
+
+      document.getElementById("conteudo-wod").innerHTML = `
+        <h2>${wod.nome}</h2>
+        <p class="ficha-meta">
+          <strong>Tipo:</strong> ${wod.modalidade} &nbsp;|&nbsp; 
+          <strong>Tempo:</strong> ${wod.tempo}
+        </p>
+
+        <div class="bloco-info">
+          <h3>Exercícios & Repetições</h3>
+          <ul class="lista-exercicios">${listaExHtml}</ul>
+        </div>
+
+        <div class="bloco-info">
+          <h3>Cargas (Masculino / Feminino)</h3>
+          <div class="caixa-destaque">${wod.cargas || "Peso corporal / Livre"}</div>
+        </div>
+
+        <div class="bloco-info">
+          <h3>Observações & Adaptações</h3>
+          <div class="caixa-destaque">${wod.observacoes || "Sem observações adicionais."}</div>
+        </div>
+
+        ${imagemHtml}
+      `;
+
+      telaLista.classList.add("oculto");
+      telaDetalhe.classList.remove("oculto");
+      window.scrollTo(0, 0);
+    }
+
+    function voltarLista() {
+      pausarTimer();
+      telaDetalhe.classList.add("oculto");
+      telaLista.classList.remove("oculto");
+      window.scrollTo(0, 0);
+    }
+
+    function configurarTimer() {
+      pausarTimer();
+      const modo = document.getElementById("modo-timer").value;
+      const boxMinutos = document.getElementById("box-minutos");
+      const minutos = parseInt(document.getElementById("input-minutos").value) || 10;
+
+      if (modo === "regressiva" || modo === "emom") {
+        boxMinutos.classList.remove("oculto");
+        segundosTotais = minutos * 60;
+      } else {
+        boxMinutos.classList.add("oculto");
+        segundosTotais = 0;
+      }
+
+      atualizarDisplay();
+      document.getElementById("info-round").textContent = "Pronto para iniciar";
+    }
+
+    function atualizarDisplay() {
+      const min = Math.floor(segundosTotais / 60);
+      const seg = segundosTotais % 60;
+      const formatado = `${String(min).padStart(2, "0")}:${String(seg).padStart(2, "0")}`;
+      document.getElementById("display-tempo").textContent = formatado;
+    }
+
+    function iniciarTimer() {
+      if (timerRodando) return;
+      timerRodando = true;
+
+      const modo = document.getElementById("modo-timer").value;
+      const minutosIniciais = parseInt(document.getElementById("input-minutos").value) || 10;
+
+      timerInterval = setInterval(() => {
+        if (modo === "crescente") {
+          segundosTotais++;
+          document.getElementById("info-round").textContent = "Em andamento (For Time)";
+        } else if (modo === "regressiva") {
+          if (segundosTotais > 0) {
+            segundosTotais--;
+            document.getElementById("info-round").textContent = "AMRAP / Contagem Regressiva";
+          } else {
+            finalizarTimer();
+          }
+        } else if (modo === "emom") {
+          if (segundosTotais > 0) {
+            segundosTotais--;
+            const segDecorridos = minutosIniciais * 60 - segundosTotais;
+            const roundAtual = Math.floor(segDecorridos / 60) + 1;
+            document.getElementById("info-round").textContent = `EMOM — Minuto ${roundAtual} de ${minutosIniciais}`;
+
+            if (segundosTotais % 60 === 0 && segundosTotais > 0) {
+              tocarBip(600, 0.3);
+            }
+          } else {
+            finalizarTimer();
+          }
+        }
+
+        atualizarDisplay();
+      }, 1000);
+    }
+
+    function pausarTimer() {
+      timerRodando = false;
+      clearInterval(timerInterval);
+      if (segundosTotais > 0) {
+        document.getElementById("info-round").textContent = "Cronômetro pausado";
+      }
+    }
+
+    function reiniciarTimer() {
+      configurarTimer();
+    }
+
+    function finalizarTimer() {
+      pausarTimer();
+      tocarBip(880, 0.8);
+      document.getElementById("info-round").textContent = "⏱ TEMPO ESGOTADO!";
+    }
+
+    function tocarBip(frequencia, duracao) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(frequencia, ctx.currentTime);
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duracao);
+      } catch (e) {
+        console.log("Áudio bloqueado pelo navegador.");
+      }
+    }
+
+    async function alternarWakeLock() {
+      const btn = document.getElementById("btn-wakelock");
+      const aviso = document.getElementById("aviso-wakelock");
+
+      if (!("wakeLock" in navigator)) {
+        aviso.textContent = "⚠️ Seu navegador não suporta bloqueio automático de tela. Ajuste o tempo de tela nas configurações do celular.";
+        return;
+      }
+
+      try {
+        if (wakeLock === null) {
+          wakeLock = await navigator.wakeLock.request("screen");
+          btn.textContent = "📱 MANTER TELA ATIVA: ATIVADO";
+          btn.classList.add("ativo");
+          aviso.textContent = "A tela permanecerá ligada durante o treino.";
+
+          wakeLock.addEventListener("release", () => {
+            wakeLock = null;
+            btn.textContent = "📱 MANTER TELA ATIVA: DESATIVADO";
+            btn.classList.remove("ativo");
+          });
+        } else {
+          await wakeLock.release();
+          wakeLock = null;
+          btn.textContent = "📱 MANTER TELA ATIVA: DESATIVADO";
+          btn.classList.remove("ativo");
+          aviso.textContent = "";
+        }
+      } catch (err) {
+        aviso.textContent = "⚠️ Não foi possível manter a tela ativa (verifique o modo de economia de bateria).";
+      }
+    }
+  </script>
+</body>
+</html>
+
+```
